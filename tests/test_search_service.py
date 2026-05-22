@@ -10,7 +10,9 @@ from search_on_prem_mcp.modules.search import SearchService, build_search_urls
 
 
 class FakeFetcher:
-    def __init__(self, pages: dict[str, str], delays: dict[str, float] | None = None) -> None:
+    def __init__(
+        self, pages: dict[str, str], delays: dict[str, float] | None = None
+    ) -> None:
         self.pages = pages
         self.delays = delays or {}
         self.seen_proxy = None

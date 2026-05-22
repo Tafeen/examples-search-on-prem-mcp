@@ -64,8 +64,12 @@ class SearchService:
                         max_markdown_chars=max_markdown_chars,
                     )
                 except TimeoutError:
-                    return {"url": url, "status": "timeout", "note": "single page timed out"}
-                except Exception as exc:  # noqa: BLE001 - tool result must isolate errors
+                    return {
+                        "url": url,
+                        "status": "timeout",
+                        "note": "single page timed out",
+                    }
+                except Exception as exc:
                     return {"url": url, "status": "error", "error": str(exc)}
 
         return {"results": await asyncio.gather(*(scrape_one(url) for url in urls))}
@@ -101,7 +105,7 @@ class SearchService:
                         "status": "timeout",
                         "note": "single search page timed out; use scrape_url or scrape_parallel_urls for found URLs from other sources",
                     }
-                except Exception as exc:  # noqa: BLE001 - tool result must isolate errors
+                except Exception as exc:
                     return {"url": source_url, "status": "error", "error": str(exc)}
 
         sources = await asyncio.gather(*(search_one(url) for url in source_urls))
