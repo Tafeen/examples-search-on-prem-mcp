@@ -1,18 +1,21 @@
-"""MCP stdio server exposing search and scrape tools."""
+"""MCP server (stdio, or Streamable HTTP when asked) exposing search and scrape tools."""
 
 from __future__ import annotations
 
 import logging
+import os
 import sys
 
 from mcp.server.fastmcp import FastMCP
 
+from search_on_prem_mcp import i18n
 from search_on_prem_mcp.modules.config import load_settings
 from search_on_prem_mcp.modules.search import SearchService
 
 logging.basicConfig(stream=sys.stderr, level=logging.INFO)
 
 mcp = FastMCP("search-on-prem-mcp")
+i18n.install(mcp)
 _service = SearchService(load_settings())
 
 
@@ -68,8 +71,22 @@ async def scrape_parallel_urls(
     )
 
 
+def http_app() -> i18n.LanguageHeaders:
+    """Streamable HTTP ASGI app with ``Content-Language``/``Vary`` headers."""
+    return i18n.LanguageHeaders(mcp.streamable_http_app())
+
+
 def main() -> None:
-    """Run the stdio MCP server."""
+    """Run the MCP server: stdio by default, Streamable HTTP when
+    ``SEARCH_MCP_TRANSPORT=streamable-http`` (``SEARCH_MCP_HOST``/``SEARCH_MCP_PORT``,
+    default ``127.0.0.1:8000``, endpoint ``/mcp``)."""
+    if os.getenv("SEARCH_MCP_TRANSPORT", "stdio") == "streamable-http":
+        import uvicorn
+
+        host = os.getenv("SEARCH_MCP_HOST", "127.0.0.1")
+        port = int(os.getenv("SEARCH_MCP_PORT", "8000"))
+        uvicorn.run(http_app(), host=host, port=port)
+        return
     mcp.run()
 
 
